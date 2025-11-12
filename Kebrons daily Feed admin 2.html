@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kebron's Daily Feed</title>
+  <style>
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      background-color: #e5ebf1;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    header {
+      background-color: #0088cc;
+      color: white;
+      width: 100%;
+      text-align: center;
+      padding: 15px;
+      font-size: 1.5em;
+      font-weight: bold;
+    }
+
+    #feed {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      max-width: 600px;
+      margin-top: 20px;
+      margin-bottom: 40px;
+    }
+
+    .post {
+      background: white;
+      border-radius: 15px;
+      margin: 10px;
+      width: 90%;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      overflow: hidden;
+    }
+
+    .post img {
+      width: 100%;
+      max-height: 400px;
+      object-fit: cover;
+    }
+
+    .description {
+      padding: 10px 15px;
+      font-size: 1em;
+    }
+
+    .like-section {
+      padding: 10px 15px;
+      border-top: 1px solid #eee;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 10px;
+    }
+
+    .like-button {
+      cursor: pointer;
+      background: none;
+      border: none;
+      font-size: 1.2em;
+      color: #888;
+      transition: color 0.2s;
+    }
+
+    .like-button.liked {
+      color: #e74c3c;
+    }
+
+    .like-count {
+      font-size: 0.9em;
+      color: #555;
+    }
+  </style>
+</head>
+<body>
+  <header>Kebron's Daily Feed</header>
+  <div id="feed"></div>
+
+  <script>
+    const feed = document.getElementById('feed');
+    let posts = JSON.parse(localStorage.getItem('posts')) || [];
+
+    renderPosts();
+
+    feed.addEventListener('click', function(e) {
+      if (e.target.classList.contains('like-button')) {
+        const id = parseInt(e.target.closest('.post').dataset.id);
+        const post = posts.find(p => p.id === id);
+        if (post) {
+          post.liked = !post.liked;
+          post.likes += post.liked ? 1 : -1;
+          saveAndRender();
+        }
+      }
+    });
+
+    function renderPosts() {
+      feed.innerHTML = '';
+      if (posts.length === 0) {
+        feed.innerHTML = '<p style="color:#666;">No posts yet. Come back soon!</p>';
+        return;
+      }
+      posts.forEach(post => {
+        const div = document.createElement('div');
+        div.classList.add('post');
+        div.dataset.id = post.id;
+        div.innerHTML = `
+          <img src="${post.img}" alt="Post photo">
+          <div class="description">${post.desc}</div>
+          <div class="like-section">
+            <button class="like-button ${post.liked ? 'liked' : ''}">❤️</button>
+            <span class="like-count">${post.likes}</span>
+          </div>
+        `;
+        feed.appendChild(div);
+      });
+    }
+
+    function saveAndRender() {
+      localStorage.setItem('posts', JSON.stringify(posts));
+      renderPosts();
+    }
+  </script>
+</body>
+</html>
